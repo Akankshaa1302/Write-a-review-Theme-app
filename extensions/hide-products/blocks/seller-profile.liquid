@@ -22,12 +22,6 @@
     --sp-products-per-row: {{ block.settings.productsPerRow | default: 4 }};
     --sp-vendor-listing-banner-height: {{ block.settings.vendorListingBannerHeight | default: 465 }}px;
     --sp-vendor-details-banner-height: {{ block.settings.vendorDetailsBannerHeight | default: 465 }}px;
-    {%- comment -%}
-      Mobile banner heights. Range settings allow at most 101 steps, so they use 5px steps and the default
-      is 230px. While a mobile setting is still at that default, use half of the desktop height instead:
-      that is exactly today's rendering (465 / 2 = 232.5px, or half of a customised desktop height),
-      so existing stores see no change until a merchant picks a mobile height.
-    {%- endcomment -%}
     {%- assign sp_listing_banner_height = block.settings.vendorListingBannerHeight | default: 465 -%}
     {%- assign sp_listing_banner_height_mobile = block.settings.vendorListingBannerHeightMobile | default: 230 -%}
     {%- if sp_listing_banner_height_mobile == 230 -%}

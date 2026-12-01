@@ -3,6 +3,7 @@
     "name": "Make an Offer",
     "target": "section",
     "templates": ["product"],
+    "available_if": "{{ app.metafields.shipturtle.customer_make_offer_feature }}",
     "settings": [
       { "type": "color", "id": "background_colour", "label": "Background color", "default": "#000" },
       {

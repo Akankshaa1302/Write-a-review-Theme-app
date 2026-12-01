@@ -1,5 +1,5 @@
 {% if customer %}
-<div id="auction-loading-spinner" class="loader">
+<div id="auction-list-loading-spinner" class="loader">
 </div>
 <div id="auctionList" style="display:none;">
     <p-tabs v-model:value="selectedTab">
@@ -41,6 +41,7 @@
 {
   "name": "Auction List App",
   "target": "section",
+  "available_if": "{{ app.metafields.shipturtle.auction_feature }}",
   "stylesheet" : "auction_list.css",
   "javascript" : "auction_list.js",
 }

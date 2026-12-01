@@ -66,9 +66,12 @@ async function writeaReview() {
                              navigator.language.split('-')[0]
         
         // Map Shopify locales to our supported locales
-        const supportedLocales = ['en', 'de', 'es', "nl", "pt", "no"]
-        const normalizedLocale = shopifyLocale.toLowerCase().split('-')[0]
-        
+        const supportedLocales = ['en', 'de', 'es', "nl", "pt", "no", "ro"]
+        // Shopify uses `nb` (Bokmål) for Norwegian(Bokmål); map it to `no`
+        const localeAliases = { nb: 'no' }
+        const baseLocale = shopifyLocale.toLowerCase().split('-')[0]
+        const normalizedLocale = localeAliases[baseLocale] ?? baseLocale
+
         return supportedLocales.includes(normalizedLocale) ? normalizedLocale : 'en'
     }
 
@@ -215,9 +218,9 @@ async function writeaReview() {
                     <p-inputtext id="email" type="email" autocomplete="off" v-model="formFields.email" readonly required :placeholder="t('product-review.email-placeholder')" class="form-input" />
                 </div>
 
-              <div class="honeypot-fields">
-                    <p-inputtext type="text" id="honeypotNameFieldName" name="honeypot_name_field_name" />
-                    <p-inputtext type="text" id="honeypotValidFromFieldName" name="honeypot_valid_from_field_name" />
+              <div class="st-form-extra">
+                    <p-inputtext type="text" id="st-review-fax-number" name="fax_number" autocomplete="off" tabindex="-1" />
+                    <p-inputtext type="text" id="st-review-form-ref" name="form_ref" autocomplete="off" tabindex="-1" />
                 </div>
 
                 <div class="offer-action-buttons">
@@ -380,7 +383,7 @@ async function writeaReview() {
                   "description": formFields.value.review_description,
                   "honeypot_enabled": true,
 
-                  [honeypotData.value.nameFieldName]: null,
+                  [honeypotData.value.nameFieldName]: document.getElementById('st-review-fax-number')?.value ?? '',
                   [honeypotData.value.validFromFieldName]: honeypotData.value.encryptedValidFrom,
               }),
             })
@@ -603,8 +606,8 @@ async function writeaReview() {
               encryptedValidFrom: honeypot.encryptedValidFrom
             };
             
-            const honeypotNameFieldEl = document.getElementById('honeypotNameFieldName');
-            const honeypotValidFromFieldEl = document.getElementById('honeypotValidFromFieldName');
+            const honeypotNameFieldEl = document.getElementById('st-review-fax-number');
+            const honeypotValidFromFieldEl = document.getElementById('st-review-form-ref');
           
             if (honeypotNameFieldEl) {
               honeypotNameFieldEl.setAttribute('name', honeypot.nameFieldName);

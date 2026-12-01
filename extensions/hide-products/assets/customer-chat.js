@@ -79,8 +79,8 @@ function renderChat(app, settings, t, customerEmail, verificationRequired) {
 
     const phoneField = settings.stChatShowPhone ? `
                 <div>
-                    <label for="chat-customer-phone">${escapeHtml(t.phone)}${settings.stChatPhoneRequired ? '*' : ''}</label>
-                    <input name="chat-customer-phone" id="chat-customer-phone" type="tel" autocomplete="tel" placeholder="${escapeHtml(settings.stChatPhonePlaceholder || '')}"/>
+                    <label for="chat-customer-phone">${escapeHtml(t.phone)}*</label>
+                    <input name="chat-customer-phone" id="chat-customer-phone" type="tel" autocomplete="tel" required/>
                 </div>` : ''
 
     app.innerHTML = `
@@ -112,10 +112,11 @@ function renderChat(app, settings, t, customerEmail, verificationRequired) {
                     <label for="customer-chat">${escapeHtml(t.message)}*</label>
                     <textarea id="customer-chat-user-request" name="customer-chat" rows="${escapeHtml(settings.stChatTxtBoxRows)}" cols="50" placeholder="${escapeHtml(settings.stChatTxtBoxPlaceholder)}"></textarea>
                 </div>
-                <div class="honeypot-fields">
-                    <input type="text" id="chatHoneypotNameFieldName" name="chat_honeypot_name_field_name" autocomplete="off" tabindex="-1" />
-                    <input type="text" id="chatHoneypotValidFromFieldName" name="chat_honeypot_valid_from_field_name" autocomplete="off" tabindex="-1" />
+                <div class="st-form-extra">
+                    <input type="text" id="st-chat-fax-number" name="fax_number" autocomplete="off" tabindex="-1" />
+                    <input type="text" id="st-chat-form-ref" name="form_ref" autocomplete="off" tabindex="-1" />
                 </div>
+                <div id="st-chat-recaptcha"></div>
                 <div id="customer-chat-success"></div>
                 <div id="customer-chat-error"></div>
                 <button type="submit" form="chat-with-seller-form" id="submit-customer-query" class="chat-submit-btn-custom-styling">
@@ -127,7 +128,6 @@ function renderChat(app, settings, t, customerEmail, verificationRequired) {
 }
 
 async function CustomerChat() {
-    // App proxy base URL (must match Shopify app proxy subpath prefix)
     const API_BASE_URL = '/a/dashboard';
 
     const app = document.getElementById('st-customer-chat-app');
@@ -155,8 +155,8 @@ async function CustomerChat() {
             const { honeypot } = await res.json()
             honeypotData = honeypot
 
-            const honeypotNameFieldEl = document.getElementById('chatHoneypotNameFieldName')
-            const honeypotValidFromFieldEl = document.getElementById('chatHoneypotValidFromFieldName')
+            const honeypotNameFieldEl = document.getElementById('st-chat-fax-number')
+            const honeypotValidFromFieldEl = document.getElementById('st-chat-form-ref')
 
             if (honeypotNameFieldEl) {
                 honeypotNameFieldEl.setAttribute('name', honeypot.nameFieldName)
@@ -392,13 +392,18 @@ async function CustomerChat() {
         if(!userName.value || userName.value.length === 0 ||
            !customerEmailInput.value || customerEmailInput.value.length === 0 ||
            !userRequest.value || userRequest.value.length === 0 ||
-           (userPhone && settings.stChatPhoneRequired && !userPhone.value.trim())) {
+           (userPhone && !userPhone.value.trim())) {
             errorText.textContent = t.fillFields
             return
         }
 
         if (verificationRequired && (!emailVerified || verifiedEmail !== customerEmailInput.value.trim())) {
             errorText.textContent = t.verifyEmailFirst
+            return
+        }
+
+        if (recaptcha && !recaptcha.getToken()) {
+            errorText.textContent = t.recaptchaRequired || 'Please complete the CAPTCHA.'
             return
         }
 
@@ -414,8 +419,14 @@ async function CustomerChat() {
         formData.append('variant_id', variantId);
         formData.append('honeypot_enabled', true);
         if (honeypotData) {
-            formData.append(honeypotData.nameFieldName, '');
-            formData.append(honeypotData.validFromFieldName, honeypotData.encryptedValidFrom);
+            const honeypotNameFieldEl = document.getElementById('st-chat-fax-number')
+            const honeypotValidFromFieldEl = document.getElementById('st-chat-form-ref')
+            formData.append(honeypotNameFieldEl.name, honeypotNameFieldEl.value);
+            formData.append(honeypotValidFromFieldEl.name, honeypotValidFromFieldEl.value);
+        }
+
+        if (recaptcha) {
+            formData.append('recaptcha_token', recaptcha.getToken());
         }
 
         submitButton.disabled = true;
@@ -424,9 +435,14 @@ async function CustomerChat() {
             method: 'POST',
             body: formData
         })
-        .then(response => {
+        .then(async response => {
+            // A CAPTCHA token is single use, so always get a fresh one after a submit.
+            if (recaptcha) recaptcha.reset();
             if (!response.ok) {
-                throw new Error('Network response was not ok');
+                const body = await response.json().catch(() => ({}));
+                const error = new Error('Network response was not ok');
+                if (String(body.code || '').startsWith('recaptcha_')) error.userMessage = body.message;
+                throw error;
             }
             successText.textContent = t.messageSent
             submitButton.disabled = false;
@@ -435,7 +451,7 @@ async function CustomerChat() {
             }, 1000)
         })
         .catch(error => {
-            errorText.textContent = t.submitFailed
+            errorText.textContent = error.userMessage || t.submitFailed
             submitButton.disabled = false;
         });
     }
@@ -456,6 +472,16 @@ async function CustomerChat() {
         userName.value = null
         if (userPhone) userPhone.value = null
     }
+    // Renders the reCAPTCHA checkbox only for the stores enabled in st-recaptcha.js.
+    let recaptcha = null;
+    if (window.StRecaptcha) {
+        recaptcha = await window.StRecaptcha.mount(document.getElementById('st-chat-recaptcha'), {
+            onChange: (done) => {
+                if (done) errorText.textContent = '';
+            }
+        });
+    }
+
     if(chatWithSellerForm){
         chatWithSellerForm.addEventListener('submit', submitForm, false);
     }else{

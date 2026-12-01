@@ -51,7 +51,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     headers: {
                       'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(links)
+                    body: JSON.stringify({
+                      files: links
+                    })
                   }
                 )
                 const zipFileLink = await zipFile.text()

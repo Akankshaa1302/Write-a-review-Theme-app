@@ -1,4 +1,3 @@
-
 <link rel="stylesheet" href="{{ 'vue-datepicker.min.css' | asset_url }}">
 
 <div
@@ -9,7 +8,7 @@
 <div
   id="st-booking-and-rental"
   style="display: none"
-  data-settings='{{ block.settings | json }}'>
+  data-settings='{"auto_select_last_date":{{ block.settings.auto_select_last_date | json }},"quantity_selector_id":{{ block.settings.quantity_selector_id | json }},"buy_buttons_id":{{ block.settings.buy_buttons_id | json }}}'>
   {% unless block.settings.hide_quantity_selector %}
     <div class="quantity-selector">
       <button class="qty-btn" @click="decrementQuantity">-</button>
@@ -33,26 +32,35 @@
   <p-card class="rental-and-appointment-container">
     <template #title class="st-booking-title">
       <h4 class="st-booking-title">{{ block.settings.booking_heading }}</h4>
+      {% if block.settings.booking_subheading != blank %}
+        <p class="st-booking-subheading">{{ block.settings.booking_subheading }}</p>
+      {% endif %}
     </template>
 
     <!-- Rental Booking Section -->
     <template #content>
       <div class="booking-types-container">
         <div class="st-rental-booking" v-if="bookingType === 'rental'">
-          <vue-date-picker
-            v-model="selectedRentalDate"
-            placeholder="{% if block.settings.rental_type_calendar_placeholder != blank %}{{ block.settings.rental_type_calendar_placeholder }}{% else %}{{ 'booking.selectRentDates' | t }}{% endif %}"
-            input-class-name="st-booking-custom-input"
-            calendar-cell-class-name="st-booking-custom-cell"
-            :range="rangeConfig"
-            :min-date="cutoffDate"
-            :max-date="futureDays"
-            auto-apply
-            required
-            :enable-time-picker="false"
-            uid="rental-type"
-            :teleport="true"
-            :disabled-dates="disabledDates"></vue-date-picker>
+          <div class="st-booking-datepicker-field">
+            {% if block.settings.rental_type_calendar_label != blank %}
+              <label for="rental-date-picker" class="st-booking-date-label">{{ block.settings.rental_type_calendar_label }}</label>
+            {% endif %}
+            <vue-date-picker
+              v-model="selectedRentalDate"
+              placeholder="{% if block.settings.rental_type_calendar_placeholder != blank %}{{ block.settings.rental_type_calendar_placeholder }}{% else %}{{ 'booking.selectRentDates' | t }}{% endif %}"
+              input-class-name="st-booking-custom-input"
+              calendar-cell-class-name="st-booking-custom-cell"
+              :range="rangeConfig"
+              :min-date="cutoffDate"
+              :max-date="futureDays"
+              auto-apply
+              required
+              :enable-time-picker="false"
+              uid="rental-type"
+              name="rental-date-picker"
+              :teleport="true"
+              :disabled-dates="disabledDates"></vue-date-picker>
+          </div>
 
           <div v-if="isHourlyDuration && selectedRentalDate">
             <div
@@ -70,8 +78,14 @@
 
         <!-- Appointment Booking Section -->
         <div class="st-appointment-booking" v-if="bookingType === 'appointment'">
-          <div style="display: flex; flex-direction: column;">
-            <label for="appointment-date-picker">{{ 'booking.pickDate' | t }}</label>
+          <div class="st-booking-datepicker-field">
+            <label for="appointment-date-picker" class="st-booking-date-label">
+              {% if block.settings.appointment_type_calendar_label != blank %}
+                {{ block.settings.appointment_type_calendar_label }}
+              {% else %}
+                {{ 'booking.pickDate' | t }}
+              {% endif %}
+            </label>
             <vue-date-picker
               v-model="appointmentDate"
               placeholder="{% if block.settings.appointment_type_calendar_placeholder != blank %}{{ block.settings.appointment_type_calendar_placeholder }}{% else %}{{ 'booking.selectAppointmentDate' | t }}{% endif %}"
@@ -122,6 +136,11 @@
             style="margin: 0px !important"
             v-show="addingToCart"></div>
         </p-button>
+        {% if block.settings.below_book_button_liquid != blank %}
+          <div class="st-booking-below-button">
+            {{ block.settings.below_book_button_liquid }}
+          </div>
+        {% endif %}
       </div>
     </template>
   </p-card>

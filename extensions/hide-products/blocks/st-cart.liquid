@@ -24,7 +24,7 @@
 <script src="{{ 'resources.js' | asset_url }}" defer type="text/javascript"></script>
 <script src="{{ 'jquery.min.js' | asset_url }}" defer type="text/javascript
 "></script>
-<script src="{{ 'splitCart.js' | asset_url }}" defer type="text/javascript"></script>
+<script src="{{ 'splitCart-min.js' | asset_url }}" defer type="text/javascript"></script>
 
 {% schema %}
   {
@@ -34,6 +34,7 @@
     "enabled_on": {
       "templates": ["cart"]
     },
+    "available_if": "{{ app.metafields.shipturtle.splitcart_availability_status }}",
     "settings": [
       {
         "type": "header",

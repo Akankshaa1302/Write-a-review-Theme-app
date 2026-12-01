@@ -69,7 +69,7 @@ function BookingRentalAndAppointment() {
             const fetchingAvailableSlots = ref(false);
             const productId = ref(ShopifyAnalytics.meta.product.id);
             const variantId = ref(ShopifyAnalytics.meta.product.variants[0].id);
-            const baseURL = ref('https://api-v2.shipturtle.com');
+            const baseURL = ref('/a/dashboard');
             const addingToCart = ref(false);
 
             // Booking type fields
@@ -112,12 +112,7 @@ function BookingRentalAndAppointment() {
             const notifyBookingApiError = (error) => {
                 try {
                     const url = error?.config?.url || '';
-
-                    console.log(error);
-                    console.log("akanksha",error?.response?.data);
-
-                    const message = error?.response?.data?.message || error?.response?.data || error || 'Unknown error';
-
+                  const message = error?.response?.data?.message || error?.response?.data || error || 'Unknown error';
                     window.ST_Resources?.notifyDeveloper?.({
                         feature: 'Booking',
                         title: `Booking — API failure: ${url}`,

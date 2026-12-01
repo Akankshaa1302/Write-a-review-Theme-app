@@ -94,8 +94,6 @@ document.addEventListener('DOMContentLoaded', function() {
                             // `this` is the jQuery ajax settings object, so the request
                             // URL/method are read from it rather than hardcoded.
                             var url = (this && this.url) || '';
-
-                           console.log('Error *** : ', jqxhr, jqxhr.responseJSON, jqxhr.responseJSON.message, jqxhr.responseJSON.error, textStatus, errorThrown)
                             var message =
                                 (jqxhr && jqxhr.responseJSON && (jqxhr.responseJSON.error || jqxhr.responseJSON.message)) ||
                                 errorThrown || 'Unknown error';

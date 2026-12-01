@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const betaBaseURL = ref('/a/dashboard');
         const productionBaseURL = ref('/a/dashboard');
         const auctionList = document.getElementById('auctionList');
-        const loader = document.getElementById('auction-loading-spinner');
+        const loader = document.getElementById('auction-list-loading-spinner');
         const apiBaseURL = ref();
         const wonAuctions = ref([]);
         const runningAuctions = ref([]);
@@ -109,14 +109,20 @@ document.addEventListener('DOMContentLoaded', function() {
           });
         };
         
+        const hideLoader = () => {
+          if (auctionList) auctionList.style.display = 'block';
+          if (loader) loader.style.display = 'none';
+        };
+
         async function fetchRunningAuctions(){
           runningAuctions.value = null;
-          
+
           if (!window.customerData || !window.customerData.id) {
             console.error('Customer data not available');
+            hideLoader();
             return;
           }
-          
+
           try {
             const response = await axios.get(`${apiBaseURL.value}/auctions/user/bid-history`, {
               params: {
@@ -124,15 +130,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 bidder_id: window.customerData.id
               }
             });
-            
-            if (auctionList && loader) {
-              auctionList.style.display = 'block';
-              loader.style.display = 'none';
-            }
-            
+
             runningAuctions.value = response.data;
           } catch(err) {
             console.error('Error fetching running auctions:', err);
+          } finally {
+            hideLoader();
           }
         }
         

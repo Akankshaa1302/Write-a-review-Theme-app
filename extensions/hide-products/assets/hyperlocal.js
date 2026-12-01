@@ -124,20 +124,16 @@ function initStHyperlocalEmbedFromJson() {
     let zipCodes = null;
     const pm = cfg.productMetafields;
     if (pm && typeof pm === 'object') {
-      console.log(pm);
       const union = [];
       for (const k of Object.keys(pm)) {
-        console.log(k);
         const arr = pm[k];
         if (Array.isArray(arr)) {
           for (const z of arr) union.push(stNormalizeZip(z));
         }
       }
-      console.log("Union of sharded zip metafields:", union);
       zipCodes = union.filter(Boolean);
     } else if (Array.isArray(cfg.productZipCodes)) {
       // Legacy single-key fallback. Will go away after migration (D8).
-      console.log("else block", cfg.productZipCodes);
       zipCodes = cfg.productZipCodes.map(stNormalizeZip).filter(Boolean);
     }
     window.productMetafields = { zipCodes };
@@ -233,8 +229,8 @@ const ZipStorage = {
 
 function isCollectionOrSearchPathname(pathname) {
   const p = pathname || '';
-  if (p.startsWith('/collections/')) return true;
-  if (p === '/search' || p.startsWith('/search/')) return true;
+  if (p.startsWith('/collections/') || p.includes('/collections/')) return true;
+  if (p === '/search' || p.startsWith('/search/') || p.includes('/search')) return true;
   return false;
 }
 

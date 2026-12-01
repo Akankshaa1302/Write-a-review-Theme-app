@@ -23,11 +23,28 @@
     color: #fff; */
     text-align: center;
 }
+#st-booking-and-rental .st-booking-subheading {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-weight: 400;
+    color: #6b7280;
+    text-align: center;
+}
 
 .booking-types-container {
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+#st-booking-and-rental .st-booking-datepicker-field {
+    display: flex;
+    flex-direction: column;
+}
+#st-booking-and-rental .st-booking-date-label {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
 }
 #st-booking-and-rental .dp__menu {
     font-size: 16px;
@@ -77,6 +94,9 @@
 .st-book-btn:disabled {
     background: lightgrey;
     cursor: not-allowed;
+}
+#st-booking-and-rental .st-booking-below-button {
+    margin-top: 12px;
 }
 
 .st-rental-booking, .st-appointment-booking {

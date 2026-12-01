@@ -14,9 +14,12 @@ async function MakeAnOfferCode(){
                              navigator.language.split('-')[0]
         
         // Map Shopify locales to our supported locales
-        const supportedLocales = ['en', 'de', 'es', "nl", "pt", "no"]
-        const normalizedLocale = shopifyLocale.toLowerCase().split('-')[0]
-        
+        const supportedLocales = ['en', 'de', 'es', "nl", "pt", "no", "ro"]
+        // Shopify uses `nb` (Bokmål) for Norwegian; map it to `no`
+        const localeAliases = { nb: 'no'}
+        const baseLocale = shopifyLocale.toLowerCase().split('-')[0]
+        const normalizedLocale = localeAliases[baseLocale] ?? baseLocale
+
         return supportedLocales.includes(normalizedLocale) ? normalizedLocale : 'en'
     }
     
